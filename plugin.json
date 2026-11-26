@@ -6,6 +6,6 @@
   "publish": {
     "tags": ["utility", "samba", "root"],
     "description": "Manage SMB on Steam Deck",
-    "image": "https://opengraph.githubassets.com/1/SteamDeckHomebrew/PluginLoader"
+    "image": "https://raw.githubusercontent.com/Qiming-Liu/DeckSMBx/main/assets/main.jpg"
   }
 }
