@@ -10,6 +10,8 @@ import { Button, IconButton, Row, SectionTitle, colors, mono } from "../ui";
 const AUTHOR = "ProSS及时行乐";
 const BILIBILI_URL = "https://space.bilibili.com/23706122";
 const REPOSITORY_URL = "https://github.com/Qiming-Liu/DeckSMBx";
+// GitHub main mirrors upstream DeckSMB, so README links use this release branch.
+const README_URL = `${REPOSITORY_URL}/blob/1.0.5%2B`;
 const ORIGINAL_URL = "https://github.com/bonorca/DeckSMB";
 const DECKYGCM_URL = "https://github.com/Qiming-Liu/Decky-Game-Cheats-Manager#deckygcm";
 const CREAMDECK_URL = "https://github.com/Qiming-Liu/CreamDeck#creamdeck";
@@ -101,7 +103,7 @@ export const AboutTab: FC = () => {
           <img src={AUTHOR_AVATAR} alt="" width={44} height={44} style={{ flex: "0 0 44px", borderRadius: 22, objectFit: "cover", background: colors.button }} />
           <div style={{ flex: "1 1 auto", minWidth: 0, fontSize: 18, fontWeight: 700, color: colors.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{AUTHOR}</div>
           {chinese() && <IconButton label={t("about.bilibili")} style={linkButton} onClick={() => openExternal(BILIBILI_URL)}><BilibiliIcon /></IconButton>}
-          <IconButton label="GitHub" style={linkButton} onClick={() => openExternal(chinese() ? `${REPOSITORY_URL}/blob/main/README_cn.md` : REPOSITORY_URL)}><FaGithub size={16} /></IconButton>
+          <IconButton label="GitHub" style={linkButton} onClick={() => openExternal(`${README_URL}/${chinese() ? "README_cn.md" : "README.md"}`)}><FaGithub size={16} /></IconButton>
         </Focusable>
 
         <div style={{ height: 6 }} />
@@ -114,7 +116,7 @@ export const AboutTab: FC = () => {
         <div style={{ borderTop: `1px solid ${colors.line}` }} />
 
         <SectionTitle>{t("about.thanks")}</SectionTitle>
-        <LinkRow title="DeckSMB" description={t("about.originalHint")} note="chillibeaver" url={ORIGINAL_URL} />
+        <LinkRow title="DeckSMB" description={t("about.originalHint")} note="bonorca" url={ORIGINAL_URL} />
         <div style={{ borderTop: `1px solid ${colors.line}` }} />
 
         <SectionTitle>{t("about.recommended")}</SectionTitle>

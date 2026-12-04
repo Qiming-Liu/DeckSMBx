@@ -1,11 +1,11 @@
 {
   "name": "DeckSMB+",
-  "author": "chillibeaver",
+  "author": "Qiming-Liu",
   "flags": ["debug", "root"],
   "api_version": 1,
   "publish": {
     "tags": ["utility", "samba", "root"],
     "description": "Manage SMB on Steam Deck",
-    "image": "https://raw.githubusercontent.com/Qiming-Liu/DeckSMBx/main/assets/main.jpg"
+    "image": "https://raw.githubusercontent.com/Qiming-Liu/DeckSMBx/1.0.5%2B/assets/main.jpg"
   }
 }

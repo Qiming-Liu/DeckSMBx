@@ -1,6 +1,6 @@
 {
   "name": "deck-smb",
-  "version": "1.0.3+",
+  "version": "1.0.5+",
   "description": "A Decky plugin to set up a Samba/SMB server on Steam Deck for file sharing — all from Game Mode.",
   "type": "module",
   "scripts": {
@@ -15,12 +15,12 @@
   "keywords": [
     "decky",
     "plugin",
-    "plugin-template",
+    "samba",
     "steam-deck",
     "deck"
   ],
-  "author": "You <you@you.tld>",
-  "license": "BSD-3-Clause",
+  "author": "Qiming-Liu",
+  "license": "MIT",
   "bugs": {
     "url": "https://github.com/Qiming-Liu/DeckSMBx/issues"
   },

@@ -11,7 +11,7 @@
 
 A [Decky Loader](https://decky.xyz/) plugin to set up a Samba/SMB server on Steam Deck for file sharing, and to turn SSH on or off — all from Game Mode.
 
-DeckSMB+ is a fork of [DeckSMB](https://github.com/bonorca/DeckSMB) by chillibeaver.
+DeckSMB+ is a fork of [DeckSMB](https://github.com/bonorca/DeckSMB) by bonorca.
 
 [中文](README_cn.md)
 
@@ -73,4 +73,4 @@ Feel free to open an [issue](https://github.com/Qiming-Liu/DeckSMBx/issues/new) 
 
 ## License
 
-MIT. Based on [DeckSMB](https://github.com/bonorca/DeckSMB) © 2026 chillibeaver.
+MIT. Based on [DeckSMB](https://github.com/bonorca/DeckSMB) © 2026 bonorca.

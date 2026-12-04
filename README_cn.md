@@ -11,7 +11,7 @@
 
 一个 [Decky Loader](https://decky.xyz/) 插件，用于在 Steam Deck 上搭建 Samba/SMB 服务器以实现文件共享，并能开关 SSH——全程在游戏模式下完成。
 
-DeckSMB+ fork 自 chillibeaver 的 [DeckSMB](https://github.com/bonorca/DeckSMB)。
+DeckSMB+ fork 自 bonorca 的 [DeckSMB](https://github.com/bonorca/DeckSMB)。
 
 [English](README.md)
 
@@ -77,4 +77,4 @@ net use \\STEAMDECK\IPC$ /delete
 
 ## 许可证
 
-MIT。基于 [DeckSMB](https://github.com/bonorca/DeckSMB) © 2026 chillibeaver。
+MIT。基于 [DeckSMB](https://github.com/bonorca/DeckSMB) © 2026 bonorca。
