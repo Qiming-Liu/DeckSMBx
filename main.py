@@ -33,11 +33,9 @@ class Plugin:
         try:
             self.settings = self._load_setting()
         except Exception as e:
-            decky.logger.error(f"Failed to load settings: {e}")
-            self.settings = {"shares": [
-                {"name": "home", "path": "/home/deck", "enabled": True}
-            ], "netbios_name": "steamdeck"}
-            self._save_setting()
+            decky.logger.error(f"Failed to load settings, starting with new ones: {e}")
+            self._set_aside_settings()
+            self._save_setting(self._default_settings())
         decky.logger.info("main loaded")
 
     # Function called first during the unload process, utilize this to handle your plugin being stopped, but not
@@ -199,18 +197,26 @@ class Plugin:
 
     async def uninstall_samba(self) -> dict:
         try:
+            _, smb_state, _ = await self._run("systemctl is-active smb")
             for service in ["smb", "wsdd"]:
                 await self._run(f"systemctl stop {service}")
                 await self._run(f"systemctl disable {service}")
 
             rc, _, stderr = await self._run("steamos-readonly disable")
             if rc != 0:
+                if smb_state == "active":
+                    await self.toggle_smb(True)
                 return {"success": False, "error": f"Failed to disable read only: {stderr}"}
             try:
                 await self._run("rm -f /usr/lib/holo/pacmandb/db.lck /var/lib/pacman/db.lck")
-                await self._run("pacman -Rns --noconfirm samba")
+                rc, stdout, stderr = await self._run("pacman -Rns --noconfirm samba")
             finally:
                 await self._run("steamos-readonly enable")
+            # pacman also fails when a system update already took samba away; then only the rest is left to clean up.
+            if rc != 0 and (await self._run("which smbd", log=False))[0] == 0:
+                if smb_state == "active":
+                    await self.toggle_smb(True)
+                return {"success": False, "error": f"Failed to uninstall samba: {stderr or stdout}"}
 
             self._remove_file("/etc/samba/smb.conf")
             self._remove_file("/etc/avahi/services/smb.service")
@@ -379,7 +385,9 @@ class Plugin:
         return {"success": True}
 
     async def _repair_discovery(self):
-        if os.path.exists(self.wsdd_path) and not os.path.exists("/etc/systemd/system/wsdd.service"):
+        # A file from the original DeckSMB still starts wsdd from that plugin's folder, which is gone.
+        rewritten = os.path.exists(self.wsdd_path) and self._read_file("/etc/systemd/system/wsdd.service") != self._wsdd_service()
+        if rewritten:
             await self._install_wsdd()
 
         _, smb_state, _ = await self._run("systemctl is-active smb")
@@ -394,6 +402,8 @@ class Plugin:
             if out != "active":
                 await self._run("systemctl reset-failed wsdd")
                 await self._run("systemctl start wsdd")
+            elif rewritten:
+                await self._run("systemctl restart wsdd")
 
     async def _stop_discovery(self):
         await self._run("systemctl stop wsdd")
@@ -506,9 +516,9 @@ class Plugin:
             ])
         self._write_file("/etc/samba/smb.conf", "\n".join(lines))
 
-    async def _install_wsdd(self):
+    def _wsdd_service(self) -> str:
         netbios = self.settings.get("netbios_name", "steamdeck")
-        service = (
+        return (
             "[Unit]\n"
             "Description=Web Services Dynamic Discovery host daemon\n"
             "After=network-online.target smb.service\n"
@@ -523,8 +533,9 @@ class Plugin:
             "[Install]\n"
             "WantedBy=multi-user.target\n"
         )
-        self._write_file("/etc/systemd/system/wsdd.service", service)
 
+    async def _install_wsdd(self):
+        self._write_file("/etc/systemd/system/wsdd.service", self._wsdd_service())
         await self._run("systemctl daemon-reload")
         return True
 
@@ -560,6 +571,13 @@ class Plugin:
         with open(path, "w") as f:
             f.write(content)
 
+    def _read_file(self, path: str) -> Optional[str]:
+        try:
+            with open(path, "r") as f:
+                return f.read()
+        except OSError:
+            return None
+
     def _remove_file(self, path: str):
         if os.path.exists(path):
             os.remove(path)
@@ -590,12 +608,26 @@ class Plugin:
             {"name": "home", "path": "/home/deck", "enabled": True}
         ], "netbios_name": "steamdeck"}
 
+    @staticmethod
+    def _valid_settings(data) -> bool:
+        shares = data.get("shares", []) if isinstance(data, dict) else None
+        return isinstance(shares, list) and all(
+            isinstance(s, dict) and isinstance(s.get("name"), str) and isinstance(s.get("path"), str) for s in shares)
+
+    def _set_aside_settings(self):
+        """Keep a settings file that cannot be read as settings.json.broken."""
+        try:
+            if os.path.exists(self.settings_path):
+                os.replace(self.settings_path, self.settings_path + ".broken")
+        except OSError as e:
+            decky.logger.error(f"Keeping the broken settings failed: {e}")
+
     def _load_setting(self) -> dict:
         for path in [self.settings_path, os.path.join(decky.DECKY_PLUGIN_DIR, "settings.json")]:
             if os.path.exists(path):
                 with open(path, "r") as f:
                     data = json.load(f)
-                if isinstance(data, dict):
+                if self._valid_settings(data):
                     return data
                 raise ValueError(f"Invalid settings format in {path}")
 
@@ -608,9 +640,17 @@ class Plugin:
 
         if settings is not None:
             self.settings = settings
-        os.makedirs(os.path.dirname(self.settings_path), exist_ok=True)
-        with open(self.settings_path, "w") as f:
+        folder = os.path.dirname(self.settings_path)
+        os.makedirs(folder, exist_ok=True)
+        # Written beside it and swapped in, so losing power halfway leaves the old file whole.
+        temp = self.settings_path + ".tmp"
+        with open(temp, "w") as f:
             json.dump(self.settings, f, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        owner = os.stat(folder)
+        os.chown(temp, owner.st_uid, owner.st_gid)
+        os.replace(temp, self.settings_path)
 
     async def _setup_discovery(self):
 
